@@ -245,11 +245,11 @@ export const ARTICOLI = [
   },
   {
     slug: 'blog/piano-alimentare-mantenimento',
-    kw: 'piano alimentare di mantenimento',
-    varianti: ['dieta di mantenimento cosa mangiare', 'mantenere il peso dopo la dieta', 'calorie di mantenimento'],
-    title: 'Piano alimentare di mantenimento: come restare al tuo peso',
-    description: 'Cos\'è un piano alimentare di mantenimento, come calcolare le calorie giuste e come costruire la settimana senza rinunce. Guida pratica con calcolatore.',
-    data: '2026-11-03',
+    kw: 'dieta di mantenimento',
+    varianti: ['dieta di mantenimento uomo', 'dieta di mantenimento donna', 'piano alimentare di mantenimento', 'esempio dieta mantenimento', 'dieta mantenimento peso', 'calorie di mantenimento'],
+    title: 'Dieta di mantenimento per uomo e donna: calorie e menù',
+    description: 'Dieta di mantenimento per uomo e donna: come calcolare le calorie per restare al tuo peso, cosa mangiare e un esempio di menù settimanale con i grammi.',
+    data: '2026-11-03', mod: '2026-11-14',
   },
   {
     slug: 'blog/lista-della-spesa-settimanale',

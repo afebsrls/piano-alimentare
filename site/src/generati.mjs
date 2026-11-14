@@ -27,7 +27,7 @@ const nomeBreve = (nome) => nome.replace(/\s*\([^)]*\)/g, '').trim();
 // "Bowl di ceci + spinaci + feta" → "Bowl di ceci, spinaci e feta" (title, H1, schema)
 export const bello = (nome) => { const p = String(nome).split(/\s*\+\s*/); return p.length > 1 ? p.slice(0, -1).join(', ') + ' e ' + p[p.length - 1] : p[0]; };
 // Data dell'ultima modifica dei dati (aggiornare quando cambiano ingredients.json / recipes.json)
-export const DATA_MOD = '2026-11-10';
+export const DATA_MOD = '2026-11-14';
 
 // Ricette che usano un alimento
 const RIC_PER_ING = {};
@@ -50,6 +50,9 @@ export const ALIMENTI = ING.filter(i => i.nutrizione && i.nutrizione.kcal != nul
 const ALI_BY_ID = Object.fromEntries(ALIMENTI.map(a => [a.id, a]));
 export const RICETTE = REC.map(r => { const base = slug(r.nome); const sl = uniq(base); return { ...r, slug: sl, nomeVis: sl === base ? bello(r.nome) : `${bello(r.nome)} (versione ${CAT_RIC[r.categoria] || r.categoria})` }; });
 const RIC_BY_ID = Object.fromEntries(RICETTE.map(r => [r.id, r]));
+// Ricette praticamente uguali (stessi ingredienti o stesso nome scritto diversamente) si
+// facevano concorrenza su Google. La copia resta visitabile ma indica la principale come canonica.
+export const DOPPIONI = { 'merluzzo-al-vapore-riso-basmati-broccoli-2': 'merluzzo-al-vapore-riso-basmati-broccoli', 'frittata-dolce-con-avena-e-mela': 'frittata-dolce-di-avena-e-mela', 'cous-cous-con-gamberi-e-zucchine': 'couscous-con-gamberi-e-zucchine' };
 
 
 // Porzione per età: rende ogni pagina alimento utile anche a chi cucina per i bambini
@@ -66,6 +69,32 @@ function porzionePerEta(a, nome) {
   return { html, faq };
 }
 
+
+// ── "X fa ingrassare?" ────────────────────────────────────────────────
+// È la ricerca per cui le schede alimento compaiono già in prima pagina (Search Console,
+// nov 2026: "pane azzimo fa ingrassare", "farina di mais fa ingrassare"…). La risposta
+// sta in alto, in una frase completa con i numeri, così Google può mostrarla come
+// snippet e chi legge la trova subito.
+const KCAL_GIORNO = 2000;
+export function rispostaIngrassa(a, nome) {
+  const kcal = +a.nutrizione.kcal || 0, cat = CAT_LABEL(a.cat);
+  const k = chiavePorzione(a), P = k ? PORZIONI[k] : null;
+  const pezzo = a.pesoPezzoG ? Math.round(a.pesoPezzoG) : null;
+  const g = P ? P.g[5] : pezzo;
+  const u = P && P.unita ? P.unita : 'g';
+  const kp = g ? Math.round(kcal * g / 100) : null;
+  const pct = kp ? Math.max(1, Math.round(100 * kp / KCAL_GIORNO)) : null;
+  const porz = g ? `Una porzione da adulto (${g} ${u}${P ? '' : ', un pezzo medio'}) vale circa ${kp} kcal, il ${pct}% di una giornata da ${n0(KCAL_GIORNO)} kcal.` : '';
+  const occasionale = /Dolci|Fast food|Bevande/.test(cat);
+  let breve, testo;
+  const soglia = occasionale ? 150 : 250;
+  if (kcal < 100 && !occasionale) { breve = 'No'; testo = `No: è un alimento poco calorico, con ${n0(kcal)} kcal per 100 g. ${porz} Si può mangiare con tranquillità anche in una dieta dimagrante.`; }
+  else if (kcal < soglia) { breve = 'Non di per sé'; testo = `Non di per sé: con ${n0(kcal)} kcal per 100 g ha una densità calorica media. ${porz} Rientra senza problemi in una dieta, anche dimagrante, se la porzione resta questa.`; }
+  else { breve = 'Solo se si esagera'; testo = `Può far ingrassare se se ne mangia troppo: con ${n0(kcal)} kcal per 100 g è un alimento calorico. ${porz} In una dieta ${occasionale ? 'conviene tenerlo come eccezione e pesarlo' : 'non va eliminato, ma va pesato'}.`; }
+  testo += ' A far ingrassare non è un singolo alimento ma il totale della giornata: si aumenta di peso quando si mangiano più calorie di quelle che si consumano.';
+  return { breve, testo, kp, g, u };
+}
+
 // ── Pagina alimento ──────────────────────────────────────────────────
 export function paginaAlimento(a, { APP, cta }) {
   const nome = a.nomeVis, nz = a.nutrizione, cat = CAT_LABEL(a.cat);
@@ -77,16 +106,18 @@ export function paginaAlimento(a, { APP, cta }) {
   const simili = stessaCat.length > 1 ? Array.from({ length: Math.min(8, stessaCat.length - 1) }, (_, k) => stessaCat[(pos + 1 + k) % stessaCat.length]) : [];
   const kcalPer = (g) => Math.round(nz.kcal * g / 100);
   const perEta = porzionePerEta(a, nome);
+  const ingr = rispostaIngrassa(a, nome);
   const faq = [
     [`Quante calorie ha 100 g di ${nome.toLowerCase()}?`, `${n0(nz.kcal)} kcal per 100 g, con ${n1(nz.p)} g di proteine, ${n1(nz.c)} g di carboidrati e ${n1(nz.g)} g di grassi.`],
     ...(pezzo ? [[`Quante calorie ha un ${nome.toLowerCase()}?`, `Un pezzo medio pesa circa ${pezzo} g e apporta circa ${kcalPezzo} kcal.`]] : []),
-    [`${nome} fa ingrassare?`, `Nessun alimento fa ingrassare da solo: conta il totale della giornata. ${nz.kcal >= 300 ? `Con ${n0(nz.kcal)} kcal per 100 g è un alimento denso: la porzione va misurata.` : `Con ${n0(nz.kcal)} kcal per 100 g è un alimento a densità ${nz.kcal < 100 ? 'bassa' : 'media'}: le porzioni normali rientrano facilmente in un piano equilibrato.`} Il <a href="/calcolo-fabbisogno-calorico/">calcolatore del fabbisogno</a> ti dice quante calorie ti servono.`],
+    [`${nome} fa ingrassare?`, `${ingr.testo} Il <a href="/calcolo-fabbisogno-calorico/">calcolatore del fabbisogno</a> ti dice quante calorie ti servono.`],
     ...perEta.faq,
   ];
   const body = `
 <p class="crumb"><a href="/">Home</a> · <a href="/alimenti/">Alimenti</a> · ${esc(cat)}</p>
-<h1>Calorie ${esc(nome)}: valori nutrizionali per 100 g</h1>
+<h1>${esc(nome)}: calorie, valori nutrizionali e se fa ingrassare</h1>
 <p class="lead"><strong>${esc(nome)}</strong> apporta <strong>${n0(nz.kcal)} kcal per 100 g</strong>: ${n1(nz.p)} g di proteine, ${n1(nz.c)} g di carboidrati${nz.z ? ` (di cui zuccheri ${n1(nz.z)} g)` : ''}, ${n1(nz.g)} g di grassi${nz.f ? ` e ${n1(nz.f)} g di fibre` : ''}.${pezzo ? ` Un pezzo medio (${pezzo} g) vale circa ${kcalPezzo} kcal.` : ''}</p>
+<div class="inbreve risposta"><h2>${esc(nome)} fa ingrassare?</h2><p>${esc(ingr.testo)}</p><p class="note">Quante calorie servono a te? Calcolale con il <a href="/calcolo-fabbisogno-calorico/">calcolatore del fabbisogno</a>, oppure lascia che <a href="${APP}">MenuDieta</a> metta ${esc(nome.toLowerCase())} nel tuo menù con la grammatura giusta.</p></div>
 <div class="scroll"><table class="tabella">
 <tr><th>Per 100 g</th><th>Valore</th>${pezzo ? `<th>Per 1 pezzo (${pezzo} g)</th>` : ''}</tr>
 <tr><td>Energia</td><td><strong>${n0(nz.kcal)} kcal</strong></td>${pezzo ? `<td>${kcalPezzo} kcal</td>` : ''}</tr>
@@ -111,8 +142,8 @@ ${cta(`Quanto ${nome.toLowerCase()} per te? MenuDieta calcola la porzione giusta
 <p>${simili.map(x => `<a href="/alimenti/${x.slug}/">${esc(x.nomeVis)}</a>`).join(' · ')} · <a href="/alimenti/">tutti gli alimenti</a></p>`;
   return {
     slug: `alimenti/${a.slug}`,
-    title: titolo(`Calorie ${nome}: valori nutrizionali per 100 g`, `Calorie ${nome}: valori per 100 g`, `Calorie ${nome} per 100 g`, `${nome}: calorie`),
-    description: `${nome}: ${n0(nz.kcal)} kcal per 100 g, ${n1(nz.p)} g proteine, ${n1(nz.c)} g carboidrati, ${n1(nz.g)} g grassi.${pezzo ? ` Un pezzo (${pezzo} g): ${kcalPezzo} kcal.` : ''} Porzioni, stagione e ricette.`,
+    title: titolo(`${nome} fa ingrassare? Calorie e valori per 100 g`, `${nome} fa ingrassare? Calorie per 100 g`, `${nome} fa ingrassare? Calorie`, `${nome}: calorie, fa ingrassare?`, `Calorie ${nome}`),
+    description: `${nome} fa ingrassare? ${ingr.breve}: ${n0(nz.kcal)} kcal per 100 g${ingr.kp ? `, circa ${ingr.kp} kcal a porzione (${ingr.g} ${ingr.u})` : ''}. Porzioni giuste e ricette.`,
     body, faq,
     schema: [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.menudieta.it/' },
@@ -164,6 +195,7 @@ export function paginaRicetta(r, { APP, cta }) {
 <h1>${esc(r.nomeVis)}: calorie e porzioni per uomo, donna e bambino</h1>
 <p class="lead">${esc(bello(r.nome))} è una ricetta da ${esc(cat.toLowerCase())}${r.prep ? ` pronta in circa ${r.prep} minuti` : ''}: <strong>${n0(r.donna?.kcal)} kcal</strong> nella porzione per una donna, ${n0(r.uomo?.kcal)} per un uomo, ${n0(r.bimbo?.kcal)} per un bambino. Stessi ingredienti, grammature diverse: è così che MenuDieta cucina una volta sola per tutta la famiglia.</p>
 <figure class="foto-ricetta"><img src="/ricette/${r.slug}/${r.slug}.webp" width="1200" height="900" alt="${esc(bello(r.nome))}: ingredienti nel piatto e calorie per uomo, donna e bambino" fetchpriority="high"><figcaption>Il piatto in proporzione: ogni cerchio è un ingrediente, grande quanto i suoi grammi nella porzione donna.</figcaption></figure>
+<a class="invito-app" href="${APP}"><span>🗓️</span><span><strong>Mettila nel tuo menù della settimana.</strong> MenuDieta calcola i grammi giusti per te e per la tua famiglia e prepara la lista della spesa. Gratis, anche senza account →</span></a>
 ${(() => { const adatti = STILI_MENU.filter(st => compatibileStile(st.id, r, id => BY_ID[id], r.categoria)); return adatti.length ? `<p class="menu-adatti"><strong>Adatta ai menù:</strong> ${adatti.map(st => `<a href="/${st.slug}/">${st.emoji} ${st.nome}</a>`).join(' ')}</p>` : ''; })()}
 <h2>Ingredienti e quantità per persona</h2>
 <div class="scroll"><table class="tabella"><tr><th>Ingrediente</th><th>👨 Uomo</th><th>👩 Donna</th><th>🧒 Bambino</th></tr>
@@ -182,9 +214,11 @@ ${cta(`Metti ${bello(r.nome)} nel menu della tua famiglia`)}
 <p>${altre.map(x => `<a href="/ricette/${x.slug}/">${esc(x.nomeVis)}</a>`).join(' · ')} · <a href="/ricette/">tutte le ricette</a></p>`;
   return {
     slug: `ricette/${r.slug}`,
-    title: titolo(`${r.nomeVis}: calorie e porzioni`, `${r.nomeVis}: calorie`, r.nomeVis),
-    description: `${r.nomeVis} (${cat.toLowerCase()}${r.prep ? `, ${r.prep} min` : ''}): ${n0(r.donna?.kcal)} kcal porzione donna, ${n0(r.uomo?.kcal)} uomo, ${n0(r.bimbo?.kcal)} bambino. Ingredienti e grammature.`,
-    body, faq,
+    title: titolo(`${r.nomeVis}: ricetta da ${n0(r.donna?.kcal)} kcal con i grammi`, `${r.nomeVis}: ricetta da ${n0(r.donna?.kcal)} kcal`, `${r.nomeVis}, ${n0(r.donna?.kcal)} kcal`, r.nomeVis),
+    description: (() => { const dopo = `${n0(r.donna?.kcal)} kcal a porzione${r.prep ? `, pronta in ${r.prep} minuti` : ''}. Ingredienti con i grammi per uomo, donna e bambino e preparazione passo passo.`;
+      const v = [`Ricetta: ${r.nomeVis.toLowerCase()}, ${dopo}`, `${r.nomeVis}: ${dopo}`, `${r.nomeVis}: ${n0(r.donna?.kcal)} kcal a porzione${r.prep ? `, pronta in ${r.prep} minuti` : ''}. Grammi per uomo, donna e bambino e preparazione.`, `${n0(r.donna?.kcal)} kcal a porzione${r.prep ? `, pronta in ${r.prep} minuti` : ''}: ingredienti con i grammi per uomo, donna e bambino e preparazione.`];
+      return v.find(x => x.length <= 155) || v[v.length - 1]; })(),
+    body, faq, ...(DOPPIONI[r.slug] ? { canonicalSlug: `ricette/${DOPPIONI[r.slug]}` } : {}),
     ogImage: immaginiRicetta(r)[1].url, ogW: 1200, ogH: 675,
     schema: [{
       '@context': 'https://schema.org', '@type': 'Recipe', name: bello(r.nome), description: `${bello(r.nome)}: ricetta da ${cat.toLowerCase()} con porzioni e calorie per uomo, donna e bambino.`, recipeCategory: cat, recipeCuisine: 'Italiana', inLanguage: 'it',

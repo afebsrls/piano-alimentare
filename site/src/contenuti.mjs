@@ -578,10 +578,12 @@ ${cta('Porzioni calcolate per ogni figlio, in automatico')}
 <p>In MenuDieta ogni bambino ha il suo profilo: età, peso, altezza, attività. Il menu è quello della famiglia, le grammature sono le sue. <a href="${APP}">Prova gratis</a>. Per il metodo completo: <a href="/blog/come-organizzare-menu-settimanale-famiglia/">come organizzare il menu settimanale della famiglia</a>.</p>`,
 
   'blog/piano-alimentare-mantenimento': ({ APP, cta }) => `
-<h1>Piano alimentare di mantenimento: come mangiare per restare al tuo peso</h1>
+<h1>Dieta di mantenimento per uomo e donna: calorie e menù per restare al tuo peso</h1>
 <p class="lead">Un piano alimentare di mantenimento è quello che mangi quando il peso è dove vuoi che resti: tante calorie quante ne consumi, distribuite in modo che tu non abbia fame e non debba contare niente per sempre. È la parte più trascurata delle diete, e quella che decide se il risultato dura.</p>
 <h2>Quante calorie: il numero di mantenimento</h2>
 <p>Le calorie di mantenimento sono il tuo fabbisogno giornaliero: metabolismo basale per livello di attività. Puoi calcolarlo in 10 secondi con il <a href="/calcolo-fabbisogno-calorico/">calcolatore LARN</a>. Attenzione a un dettaglio: dopo una dieta il fabbisogno reale è spesso un 5–10% più basso del calcolato, perché il corpo si è adattato. Il metodo sicuro è salire di 100–150 kcal a settimana dalla dieta fino a stabilizzare il peso: quello è il tuo numero.</p>
+<h2>Dieta di mantenimento: uomo e donna</h2>
+<p>Le calorie di mantenimento cambiano molto da persona a persona. Come ordine di grandezza, secondo i LARN un uomo adulto sedentario ne consuma in genere tra 2.100 e 2.500 al giorno e una donna sedentaria tra 1.700 e 2.000; con un lavoro attivo o 3–4 allenamenti a settimana si sale di 300–500 kcal. Per avere il tuo numero usa il <a href="/calcolo-fabbisogno-calorico/">calcolatore</a>, poi scegli un esempio di menù vicino: il <a href="/menu-dieta-1800-calorie/">menù da 1800 calorie</a> o il <a href="/menu-dieta-2000-calorie/">menù da 2000 calorie</a> per molti uomini, il <a href="/menu-dieta-1600-calorie/">menù da 1600 calorie</a> per molte donne.</p>
 <h2>Cosa mangiare: la ripartizione</h2>
 <ul>
   <li><strong>Proteine</strong> 1–1,2 g per kg di peso (di più se ti alleni): sono quelle che tengono la sazietà e il muscolo.</li>

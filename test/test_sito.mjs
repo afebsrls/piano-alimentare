@@ -144,4 +144,19 @@ for (const [slug, fill, expect] of [
   }
 }
 
+// CTR (Search Console nov 2026): schede alimento sulla domanda "fa ingrassare?", ricette con le calorie nel titolo,
+// invito all'app sulle ricette, doppioni con canonical sulla pagina principale
+{
+  const az = fs.readFileSync('site/dist/alimenti/pane-azzimo/index.html', 'utf8');
+  const ok1 = /<title>Pane azzimo fa ingrassare\?/.test(az) && /<h2>Pane azzimo fa ingrassare\?<\/h2>/.test(az) && /"name":"Pane azzimo fa ingrassare\?"/.test(az) && /189 kcal/.test(az);
+  const fb = fs.readFileSync('site/dist/ricette/fette-biscottate-integrali-con-marmellata-e-latte/index.html', 'utf8');
+  const ok2 = /<title>[^<]*\d+ kcal/.test(fb) && /class="invito-app"/.test(fb);
+  const dop = fs.readFileSync('site/dist/ricette/merluzzo-al-vapore-riso-basmati-broccoli-2/index.html', 'utf8');
+  const ok3 = dop.includes('<link rel="canonical" href="https://www.menudieta.it/ricette/merluzzo-al-vapore-riso-basmati-broccoli/">') && !fs.readFileSync('site/dist/sitemap-ricette.xml', 'utf8').includes('broccoli-2/');
+  let tronc = 0;
+  for (const sec of ['alimenti', 'ricette']) for (const n of fs.readdirSync(`site/dist/${sec}`)) { const f = `site/dist/${sec}/${n}/index.html`; if (!fs.existsSync(f)) continue; const d = (fs.readFileSync(f, 'utf8').match(/<meta name="description" content="([^"]*)/) || [])[1] || ''; if (d.endsWith('…')) tronc++; }
+  const ok4 = tronc <= 5;
+  for (const [ok, m] of [[ok1, 'alimenti: title, risposta e FAQ su "fa ingrassare?" con la porzione'], [ok2, 'ricette: calorie nel titolo e invito all’app'], [ok3, 'doppioni: canonical sulla principale e fuori dalla sitemap'], [ok4, `description non troncate su alimenti e ricette (troncate: ${tronc})`]]) { console.log('  ' + (ok ? '✓' : '✗') + ' ' + m); if (!ok) process.exitCode = 1; }
+}
+
 console.log(process.exitCode ? '✗ TEST SITO FALLITO' : '✓ TEST SITO OK');

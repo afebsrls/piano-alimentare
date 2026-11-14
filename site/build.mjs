@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE, APP, PAGES, ARTICOLI, INDEXNOW_KEY } from './src/keywords.mjs';
 import { CONTENUTI, ARTICOLI_HTML, ARTICOLI_FAQ, LEGALI } from './src/contenuti.mjs';
 import * as MOCK from './src/mockups.mjs';
-import { ALIMENTI, RICETTE, DATA_MOD, paginaAlimento, indiceAlimenti, paginaRicetta, indiceRicette } from './src/generati.mjs';
+import { DOPPIONI, ALIMENTI, RICETTE, DATA_MOD, paginaAlimento, indiceAlimenti, paginaRicetta, indiceRicette } from './src/generati.mjs';
 import { paginaMese, indiceStagioni } from './src/stagioni.mjs';
 import { VARIANTI, paginaVariante, itemListSchema } from './src/kitPagine.mjs';
 import { calcolaKit, KIT_DEFAULT } from '../src/core/kitEmergenza.js';
@@ -60,8 +60,8 @@ const NAV = `
   <a class="cta" href="${APP}">Apri l’app</a>
 </nav>`;
 
-function layout({ title, description, slug, body, schema = [], type = 'website', datePublished, dateModified, noindex = false, ogImage, ogW = 1200, ogH = 630 }) {
-  const canonical = url(slug);
+function layout({ title, description, slug, body, schema = [], type = 'website', datePublished, dateModified, noindex = false, ogImage, ogW = 1200, ogH = 630, canonicalSlug }) {
+  const canonical = url(canonicalSlug || slug);
   description = corta(description);
   const ld = [
     ORG,
@@ -135,7 +135,7 @@ const faqSchema = (faq) => faq?.length ? [{
 
 const faqHtml = (faq) => faq?.length ? `<section class="faq"><h2>Domande frequenti</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><div>${a}</div></details>`).join('')}</section>` : '';
 
-const ctaHtml = (testo = 'Prova MenuDieta gratis') => `<div class="ctabox"><div><strong>${esc(testo)}</strong><br>Menu settimanale per tutta la famiglia, porzioni per ciascuno e lista della spesa automatica. Senza pubblicità, senza carta di credito.</div><a class="btn" href="${APP}">Apri l’app →</a></div>`;
+const ctaHtml = (testo = 'Prova MenuDieta gratis') => `<div class="ctabox"><div><strong>${esc(testo)}</strong><br>Menu settimanale per tutta la famiglia, porzioni per ciascuno e lista della spesa automatica. Gratis, senza pubblicità, si prova anche senza account.</div><a class="btn" href="${APP}">Apri l’app →</a></div>`;
 
 // Ogni link all'app porta #da=<pagina>: l'app conta in modo anonimo quali pagine portano persone (vedi supabase/s15_arrivi.sql).
 // Nel frammento (#) e non nella query (?): Google ignora il frammento, quindi vede un solo indirizzo /app/
@@ -228,7 +228,7 @@ fs.writeFileSync(path.join(OUT, '404.html'), layout({
 const OGGI = DATA_MOD; // data vera dell'ultima modifica dei dati, non del build
 fs.writeFileSync(path.join(OUT, 'sitemap-alimenti.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['alimenti', ...gen.filter(g => g.startsWith('alimenti/'))].map(g => `  <url><loc>${url(g)}</loc><lastmod>${OGGI}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 const IMG_RIC = Object.fromEntries(RICETTE.map(r => [`ricette/${r.slug}`, immaginiRicetta(r)[0].url]));
-fs.writeFileSync(path.join(OUT, 'sitemap-ricette.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${['ricette', ...gen.filter(g => g.startsWith('ricette/'))].map(g => `  <url><loc>${url(g)}</loc><lastmod>${OGGI}</lastmod>${IMG_RIC[g] ? `<image:image><image:loc>${IMG_RIC[g]}</image:loc></image:image>` : ''}</url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(OUT, 'sitemap-ricette.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${['ricette', ...gen.filter(g => g.startsWith('ricette/') && !DOPPIONI[g.slice(8)])].map(g => `  <url><loc>${url(g)}</loc><lastmod>${OGGI}</lastmod>${IMG_RIC[g] ? `<image:image><image:loc>${IMG_RIC[g]}</image:loc></image:image>` : ''}</url>`).join('\n')}\n</urlset>\n`);
 
 // ── File di servizio ──
 const tutte = [...PAGES.map(p => ({ slug: p.slug, pri: p.tipo === 'home' ? '1.0' : p.tipo === 'info' ? '0.4' : '0.8', mod: p.mod || '2026-11-03' })), { slug: 'blog', pri: '0.5', mod: '2026-11-03' }, ...Object.keys(LEGALI).map(slug => ({ slug, pri: '0.3', mod: '2026-11-03' })), ...ARTICOLI.map(a => ({ slug: a.slug, pri: '0.6', mod: a.mod || a.data })), { slug: 'frutta-verdura-di-stagione', pri: '0.8', mod: DATA_MOD }, ...stag.map(slug => ({ slug, pri: '0.7', mod: DATA_MOD })), ...kitPag.map(slug => ({ slug, pri: '0.7', mod: DATA_MOD }))];
