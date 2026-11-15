@@ -159,4 +159,14 @@ for (const [slug, fill, expect] of [
   for (const [ok, m] of [[ok1, 'alimenti: title, risposta e FAQ su "fa ingrassare?" con la porzione'], [ok2, 'ricette: calorie nel titolo e invito all’app'], [ok3, 'doppioni: canonical sulla principale e fuori dalla sitemap'], [ok4, `description non troncate su alimenti e ricette (troncate: ${tronc})`]]) { console.log('  ' + (ok ? '✓' : '✗') + ' ' + m); if (!ok) process.exitCode = 1; }
 }
 
+// Potatura (core update nov 2026): varianti quasi doppie in noindex e fuori sitemap, mai quelle usate dalle ricette
+{
+  const v = fs.readFileSync('site/dist/alimenti/carote-bollite-senza-sale/index.html', 'utf8');
+  const sm = fs.readFileSync('site/dist/sitemap-alimenti.xml', 'utf8');
+  const ok1 = /content="noindex,follow"/.test(v) && !sm.includes('/alimenti/carote-bollite-senza-sale/');
+  const ok2 = !/noindex/.test(fs.readFileSync('site/dist/alimenti/pane-azzimo/index.html', 'utf8')) && sm.includes('/alimenti/pane-azzimo/');
+  const n = (sm.match(/<loc>/g) || []).length;
+  for (const [ok, m] of [[ok1, 'varianti potate: noindex e fuori dalla sitemap'], [ok2, `schede principali indicizzabili (sitemap alimenti: ${n} indirizzi)`]]) { console.log('  ' + (ok ? '✓' : '✗') + ' ' + m); if (!ok) process.exitCode = 1; }
+}
+
 console.log(process.exitCode ? '✗ TEST SITO FALLITO' : '✓ TEST SITO OK');

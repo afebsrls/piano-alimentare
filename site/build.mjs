@@ -205,7 +205,8 @@ writePage('blog', layout({
 // ── Pagine generate: alimenti e ricette ──
 const gen = [];
 const ctx = { esc, APP, cta: ctaHtml };
-for (const a of ALIMENTI) { const pg = paginaAlimento(a, ctx); writePage(pg.slug, layout({ ...pg, body: `${pg.body}${faqHtml(pg.faq)}`, schema: [...faqSchema(pg.faq), ...pg.schema], dateModified: DATA_MOD })); gen.push(pg.slug); }
+const escluse = new Set();
+for (const a of ALIMENTI) { const pg = paginaAlimento(a, ctx); if (pg.noindex) escluse.add(pg.slug); writePage(pg.slug, layout({ ...pg, body: `${pg.body}${faqHtml(pg.faq)}`, schema: [...faqSchema(pg.faq), ...pg.schema], dateModified: DATA_MOD })); gen.push(pg.slug); }
 for (const r of RICETTE) { const pg = paginaRicetta(r, ctx); writePage(pg.slug, layout({ ...pg, body: `${pg.body}${faqHtml(pg.faq)}`, schema: [...faqSchema(pg.faq), ...pg.schema], dateModified: DATA_MOD })); gen.push(pg.slug); }
 { const pg = indiceAlimenti(ctx); writePage(pg.slug, layout(pg)); }
 { const pg = indiceRicette(ctx); writePage(pg.slug, layout(pg)); }
@@ -226,7 +227,7 @@ fs.writeFileSync(path.join(OUT, '404.html'), layout({
 <ul><li><a href="/">Home di MenuDieta</a></li><li><a href="/menu-settimanale-famiglia/">Menu settimanale per la famiglia</a></li><li><a href="/ricette/">Ricette con calorie e porzioni</a></li><li><a href="/alimenti/">Calorie degli alimenti</a></li><li><a href="/frutta-verdura-di-stagione/">Frutta e verdura di stagione</a></li><li><a href="/calcolo-fabbisogno-calorico/">Calcolatori gratuiti</a></li></ul>${ctaHtml()}`,
 }));
 const OGGI = DATA_MOD; // data vera dell'ultima modifica dei dati, non del build
-fs.writeFileSync(path.join(OUT, 'sitemap-alimenti.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['alimenti', ...gen.filter(g => g.startsWith('alimenti/'))].map(g => `  <url><loc>${url(g)}</loc><lastmod>${OGGI}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(OUT, 'sitemap-alimenti.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['alimenti', ...gen.filter(g => g.startsWith('alimenti/') && !escluse.has(g))].map(g => `  <url><loc>${url(g)}</loc><lastmod>${OGGI}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 const IMG_RIC = Object.fromEntries(RICETTE.map(r => [`ricette/${r.slug}`, immaginiRicetta(r)[0].url]));
 fs.writeFileSync(path.join(OUT, 'sitemap-ricette.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${['ricette', ...gen.filter(g => g.startsWith('ricette/') && !DOPPIONI[g.slice(8)])].map(g => `  <url><loc>${url(g)}</loc><lastmod>${OGGI}</lastmod>${IMG_RIC[g] ? `<image:image><image:loc>${IMG_RIC[g]}</image:loc></image:image>` : ''}</url>`).join('\n')}\n</urlset>\n`);
 
