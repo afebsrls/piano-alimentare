@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { ETA, PORZIONI, FONTE_PORZIONI, chiavePorzione } from './porzioni.mjs';
 import { coloreCat } from './immagini.mjs';
 import { linkFonte } from './fonti.mjs';
-import { ALIMENTI_NOINDEX } from './potatura.mjs';
+import { ALIMENTI_INDICIZZATI } from './potatura.mjs';
 import { STILI_MENU, compatibileStile } from '../../src/core/menuStili.js';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
@@ -143,7 +143,7 @@ ${cta(`Quanto ${nome.toLowerCase()} per te? MenuDieta calcola la porzione giusta
 <p>${simili.map(x => `<a href="/alimenti/${x.slug}/">${esc(x.nomeVis)}</a>`).join(' · ')} · <a href="/alimenti/">tutti gli alimenti</a></p>`;
   return {
     slug: `alimenti/${a.slug}`,
-    noindex: ALIMENTI_NOINDEX.has(a.slug) && !RIC_PER_ING[a.id],
+    noindex: !ALIMENTI_INDICIZZATI.has(a.slug),
     title: titolo(`${nome} fa ingrassare? Calorie e valori per 100 g`, `${nome} fa ingrassare? Calorie per 100 g`, `${nome} fa ingrassare? Calorie`, `${nome}: calorie, fa ingrassare?`, `Calorie ${nome}`),
     description: `${nome} fa ingrassare? ${ingr.breve}: ${n0(nz.kcal)} kcal per 100 g${ingr.kp ? `, circa ${ingr.kp} kcal a porzione (${ingr.g} ${ingr.u})` : ''}. Porzioni giuste e ricette.`,
     body, faq,

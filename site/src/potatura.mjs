@@ -1,85 +1,46 @@
-// Schede alimento tenute fuori dall'indice di Google (noindex,follow; fuori dalla sitemap).
-// Novembre 2026: con il core update del 10/11 le impressioni sono crollate. Le varianti di
-// cottura o conservazione dello stesso alimento ("carote bollite senza sale", "orata surgelata"…)
-// sono pagine quasi uguali alla scheda principale e non hanno mai avuto impressioni (Search
-// Console 4–13/11): per Google sono contenuto ripetitivo che abbassa la qualità del sito.
-// Restano visitabili e collegate; le schede usate da una ricetta non vengono mai escluse.
-// Rivedere quando il traffico riparte: se una di queste riceve ricerche, toglierla da qui.
-export const ALIMENTI_NOINDEX = new Set([
- "agnello-coscio-cotto",
- "agnello-costoletta-cotta",
- "albicocche-disidratate",
- "albicocche-sciroppate",
- "ananas-sciroppato",
- "asparagi-di-campo-bolliti-senza-sale",
- "bieta-bollita-senza-sale",
- "broccoletti-di-rapa-bolliti-senza-sale",
- "broccolo-a-testa-bollito-senza-sale",
- "calamaro-surgelato",
- "carciofi-bolliti-senza-sale",
- "carciofi-surgelati-crudi",
- "cardi-bolliti-senza-sale",
- "carote-bollite-senza-sale",
- "castagne-bollite",
- "cavoli-di-bruxelles-bolliti-senza-sale",
- "cavolo-cappuccio-verde-bollito-senza-sale",
- "ceci-secchi-bolliti-senza-sale",
- "cernia-surgelata",
- "cicoria-di-campo-bollita-senza-sale",
- "cipolle-bollite-senza-sale",
- "cipolline-bollite-senza-sale",
- "cocktail-di-frutta-sciroppata",
- "cotechino-modena-igp-cotto",
- "dentice-surgelato",
- "fagioli-bolliti-senza-sale",
- "fagioli-borlotti-freschi-bolliti-senza-sale",
- "fagioli-borlotti-in-scatola-scolati",
- "fagioli-borlotti-secchi-bolliti-senza-sale",
- "fagioli-cannellini-secchi-bolliti-senza-sale",
- "fagiolini-surgelati-bolliti-senza-sale",
- "faraona-petto-senza-pelle-cotto-allo-spiedo",
- "finocchi-bolliti-senza-sale",
- "gamberi-sgusciati-surgelati",
- "granchio-in-scatola",
- "latte-di-vacca-in-polvere-intero",
- "latte-di-vacca-in-polvere-parzialmente-scremato",
- "lenticchie-secche-bollite-senza-sale",
- "merluzzo-o-nasello-surgelato-filetti",
- "minestre-in-scatola-crema-di-asparagi",
- "minestre-in-scatola-crema-di-cipolle",
- "minestre-in-scatola-crema-di-funghi",
- "minestre-in-scatola-crema-di-pollo",
- "minestre-in-scatola-crema-di-pomodori",
- "minestrone-liofilizzato",
- "orata-surgelata",
- "pasta-all-uovo-secca-bollita-senza-sale",
- "pasta-di-semola-bollita-senza-sale",
- "patate-bollite-con-buccia-senza-sale",
- "pesche-disidratate",
- "pesche-sciroppate",
- "piselli-in-scatola-scolati",
- "pollo-fuso-senza-pelle-cotto-in-forno",
- "pollo-intero-senza-pelle-arrosto-di-rosticceria",
- "porri-bolliti-senza-sale",
- "prosciutto-cotto-alta-qualita-magro",
- "prosciutto-cotto-scelto",
- "prosciutto-cotto-scelto-magro",
- "rape-bollite-senza-sale",
- "riso-brillato-bollito-senza-sale",
- "salmone-in-salamoia",
- "sogliola-surgelata",
- "tacchino-fesa-saltata-in-padella-senza-grassi",
- "tacchino-fuso-senza-pelle-cotto-in-forno",
- "tacchino-sovracoscio-senza-pelle-cotto-in-forno",
- "trota-surgelata",
- "trota-surgelata-cotta-in-forno-microonde",
- "uova-di-gallina-intero-congelato",
- "uova-di-gallina-intero-cotto-alla-coque-o-sodo",
- "uova-di-gallina-intero-in-polvere",
- "uova-di-gallina-tuorlo-congelato",
- "vegetali-misti-surgelati",
- "vitello-filetto-saltato-in-padella-senza-grassi",
- "wurstel-di-puro-suino-cotto",
- "zampone-modena-igp-cotto",
- "zucchine-bollite-senza-sale"
+// Schede alimento: quali restano nell'indice di Google.
+//
+// Dicembre 2026. Con il core update del 10/11 le impressioni del sito sono crollate da ~1.000
+// al giorno a quasi zero (dal 12/11). Il sito è giovane e aveva ~650 schede alimento costruite
+// con lo stesso schema: per Google erano troppe pagine simili, molte senza nessuna ricerca dietro
+// (varianti di cottura, prodotti industriali, voci tecniche delle tabelle CREA). Il primo taglio
+// del 15/11 (75 varianti) non è bastato.
+//
+// Regola nuova, basata sui dati: restano indicizzate SOLO le schede che nella settimana di prova
+// di Google (4–11/11) hanno avuto almeno 5 impressioni in Search Console, cioè quelle con una
+// domanda reale. Tutte le altre vanno in noindex,follow e fuori dalla sitemap: restano
+// visitabili, collegate dalle ricette e dall'indice /alimenti/, ma non diluiscono più il sito.
+//
+// Per rimettere una scheda su Google basta aggiungerne lo slug qui sotto.
+export const ALIMENTI_INDICIZZATI = new Set([
+ // ≥ 10 impressioni
+ "pane-azzimo", "ricotta-di-pecora", "brodo-dado-vegetale", "merluzzo-o-nasello-bastoncini-di-pesce-surgelati",
+ "merluzzo-o-nasello-surgelato", "ricotta-fresca", "pasta-integrale", "riso-basmati-integrale", "farina-di-mais",
+ "pomodori-da-insalata", "carrube", "merluzzo-o-nasello-surgelato-cotto-in-forno-microonde", "loti-o-kaki",
+ "orzo-perlato", "mele-fresche-granny-smith", "prugne", "calamari", "pomodori-pomodorini", "fave-secche-sgusciate-crude",
+ "merluzzo-o-nasello-surgelato-cotto-in-forno", "ricotta-di-bufala", "melu-o-pesce-molo-fresco",
+ "bovino-adulto-pancia-biancostato-punta-di-petto", "crusca-di-frumento", "bresaola", "mele-fresche-renette",
+ "sgombro-al-naturale", "baba-al-rhum", "yogurt-di-soia-bianco", "mele-fresche-annurche", "noci-2", "gamberi",
+ "prosciutto-cotto-alta-qualita", "patatine-fritte-in-busta", "farina-00-semolino", "petto-d-anatra", "coppa", "mele",
+ "funghi-champignon", "noci", "castagne-secche", "riso-soffiato-da-prima-colazione", "funghi-porcini",
+ "cacioricotta-di-capra", "farina-di-riso", "patate-bollite-senza-buccia-e-senza-sale", "groviera",
+ "prosciutto-crudo-san-daniele-dop", "cannoli-alla-crema", "riso-parboiled-bollito-senza-sale", "farina-d-avena",
+ "patate-cotte-in-forno-microonde", "rape-crude", "latte-di-vacca-in-polvere-scremato", "mozzarella", "farro-perlato",
+ "mais", "cavolo-cappuccio-rosso", "fave-fresche-saltate-in-padella-senza-grassi", "lonza-di-maiale",
+ "orecchiette-pasta-di-semola", "patate-cotte-arrosto", "kiwi", "melone", "piselli-freschi-crudi", "fave-fresche-crude",
+ "crostata-con-marmellata-di-albicocche-industriale", "farina-di-ceci", "orata-fresca-d-allevamento-filetti",
+ "peperoni-rossi-e-gialli", "pomodori-secchi", "cavolfiore-bollito-senza-sale", "patate-novelle-crude",
+ "castagne-arrostite", "pere", "pane-integrale", "ravanelli",
+ // 5–9 impressioni
+ "pizza-con-pomodoro-e-mozzarella", "spumante", "piselli-freschi-saltati-in-padella-senza-grassi", "pomodori-san-marzano",
+ "bovino-adulto-costata", "fave-secche-crude", "cime-di-rapa", "sogliola-fresca", "banane", "mele-fresche-deliziose",
+ "crema-di-latte-12-di-lipidi", "crackers-alla-soia", "melu-o-pesce-molo-stoccafisso-secco", "farina-di-frumento-tipo-0",
+ "fagioli-crudi", "latte-di-capra", "lenticchie-secche-crude", "prosciutto-crudo-nazionale", "marsala-all-uovo",
+ "suro-o-sugarello", "cotechino-confezionato-precotto-bollito-20-min", "pane-al-malto", "mele-disidratate",
+ "pancetta-tesa", "olive-verdi-in-salamoia", "cicoria-witloof-o-indivia-belga", "concentrato-di-pomodoro",
+ "datterini-pomodoro-ramato", "pane-di-tipo-00", "funghi-coltivati-prataioli-saltati-in-padella", "trota", "patate",
+ "miele", "uova-di-gallina-albume", "pollo-petto-saltato-in-padella-senza-grassi",
+ "bovino-adulto-copertina-sottospalla-collo", "burro-di-mandorle", "fecola-di-patate",
+ "peperoni-saltati-in-padella-senza-grassi", "maiale-pesante-lombo", "salame-milano", "olive-da-tavola-conservate",
+ "latte-di-vacca-uht-intero", "salsiccia-di-suino-secca", "avocado", "pane-di-segale", "fagioli-borlotti-secchi-crudi",
 ]);
